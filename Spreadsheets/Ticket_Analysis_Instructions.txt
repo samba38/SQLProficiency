@@ -1,0 +1,41 @@
+INSTRUCTIONS:
+
+1) Sheet names:
+   - ticket
+   - feedbacks
+
+2) Populate data into ticket sheet exactly as given in the assignment sample:
+   Columns: ticket_id | created_at | closed_at | outlet_id | cms_id
+
+3) Populate data into feedbacks sheet:
+   Columns: cms_id | feedback_at | feedback_rating | ticket_created_at
+
+-- A: Populate ticket_created_at in feedbacks by matching cms_id to ticket.cms_id
+
+Put this formula in feedbacks!D2 and drag down:
+=IFERROR(INDEX(ticket!$B:$B, MATCH($A2, ticket!$E:$E, 0)), "")
+
+Explanation:
+- $A2 is feedbacks.cms_id
+- ticket!$E:$E is ticket.cms_id column
+- ticket!$B:$B is ticket.created_at column
+
+-- B: Fetch outlet-wise count of tickets created AND closed on the same day
+
+On ticket sheet create helper columns:
+F2 (created_date_int)  = INT(B2)          -- date portion of created_at
+G2 (closed_date_int)   = INT(C2)          -- date portion of closed_at
+H2 (same_day_flag)     = IF(F2 = G2, 1, 0)  -- 1 if same day else 0
+
+Count per outlet (replace OUTLET_ID with actual outlet id):
+=SUMIFS(ticket!$H:$H, ticket!$D:$D, "OUTLET_ID")
+
+-- C: Fetch outlet-wise count of tickets created and closed in the SAME HOUR
+
+Add helper columns:
+I2 (created_hour) = HOUR(B2)
+J2 (closed_hour)  = HOUR(C2)
+K2 (same_hour_flag) = IF(AND(F2 = G2, I2 = J2), 1, 0)
+
+Count per outlet:
+=SUMIFS(ticket!$K:$K, ticket!$D:$D, "OUTLET_ID")
